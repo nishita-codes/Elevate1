@@ -1,35 +1,52 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import React, { useState } from 'react';
 
-function App() {
-  const [count, setCount] = useState(0)
 
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import Sidebar from "./Components/Sidebar";
+import Dashboard from "./pages/mentorDetails/Dashboard";
+import StudentRequests from "./pages/mentorDetails/StudentRequests";
+import CreditsCertificates from "./pages/mentorDetails/CreditsCertificates";
+import Settings from "./pages/mentorDetails/Settings";
+import MentorProfile from "./pages/mentorpage/mentor";
+import "./pages/mentorDetails/mentorDetail.css";
+import Navbar from './Components/Navbar';
+
+// import ChatPopup from "./Components/ChatPopup"; // Uncomment if needed
+
+export default function App() {
+
+  const [isProfileComplete, setIsProfileComplete] = useState(false);
+  // Ensure MentorProfile receives onSave prop only when profile is incomplete
+  // Remove duplicate ml-64 and min-h-screen in nested divs for layout consistency
+ const handleProfileSave = () => {
+    setIsProfileComplete(true);
+  };
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+    <Router>
+      {isProfileComplete ?( 
+      <div className="flex">
+        <Sidebar />
+        <div className="flex-1 ml-64 bg-gray-100 min-h-screen">
+          <Navbar /> 
 
-export default App
+        <div className="flex-1 ml-64 bg-gray-100 min-h-screen p-6">
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/requests" element={<StudentRequests />} />
+            <Route path="/credits" element={<CreditsCertificates />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/profile" element={<MentorProfile />} />
+          </Routes>
+        </div>
+      </div>
+      </div>
+      ):(
+        <Routes>
+        <Route path="/" element={<MentorProfile onSave={handleProfileSave} />}/>
+        <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      )}
+    </Router>
+    
+  );
+}
